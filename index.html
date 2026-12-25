@@ -2,8 +2,8 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>深夜一碗 YATAI RAMEN - 動物屋台完美版</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>深夜一碗 YATAI RAMEN - 動物屋台手機優化版</title>
 <style>
   :root {
     --bg: #120d0a;
@@ -25,22 +25,30 @@
     box-sizing: border-box;
     user-select: none;
     -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  body {
+  html, body {
     margin: 0;
+    padding: 0;
+    width: 100%;
     min-height: 100vh;
+    min-height: 100dvh;
     background:
       radial-gradient(circle at 20% 10%, rgba(246, 196, 83, 0.11), transparent 40%),
       radial-gradient(circle at 80% 90%, rgba(200, 62, 55, 0.12), transparent 45%),
       linear-gradient(180deg, #1d140f 0%, var(--bg) 100%);
     color: var(--cream);
     font-family: "Microsoft JhengHei", "PingFang TC", system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+  }
+
+  body {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 12px;
+    padding: 10px;
     gap: 8px;
   }
 
@@ -81,7 +89,7 @@
 
   .hud {
     display: flex;
-    gap: 6px;
+    gap: 5px;
     flex-wrap: wrap;
     align-items: center;
   }
@@ -90,12 +98,13 @@
     background: #160f0b;
     border: 1px solid var(--border);
     border-radius: 7px;
-    padding: 4px 9px;
+    padding: 4px 8px;
     font-size: 12px;
     font-weight: 700;
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 3px;
+    white-space: nowrap;
   }
 
   .stat span.val {
@@ -127,7 +136,7 @@
     justify-content: space-between;
     align-items: center;
     font-size: 12px;
-    gap: 8px;
+    gap: 6px;
     flex-wrap: wrap;
   }
 
@@ -142,6 +151,7 @@
     border-radius: 12px;
     overflow: hidden;
     box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75);
+    touch-action: manipulation;
   }
 
   canvas {
@@ -151,48 +161,97 @@
     image-rendering: pixelated;
     image-rendering: crisp-edges;
     cursor: pointer;
+    touch-action: manipulation;
   }
 
-  .overlay {
-    position: absolute;
+  /* 全螢幕彈性彈窗（解決手機版商店無法看到全部的問題） */
+  .modal-backdrop {
+    position: fixed;
     inset: 0;
-    background: rgba(15, 10, 7, 0.93);
-    backdrop-filter: blur(2px);
+    background: rgba(12, 8, 6, 0.88);
+    backdrop-filter: blur(3px);
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    text-align: center;
-    padding: 16px;
-    gap: 10px;
-    z-index: 10;
+    padding: 12px;
+    z-index: 100;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
-  .overlay.hidden { display: none; }
+  .modal-backdrop.hidden { display: none; }
 
-  .overlay h2 {
+  .modal-card {
+    width: 100%;
+    max-width: 780px;
+    max-height: 92dvh;
+    background: linear-gradient(180deg, #271a14 0%, #17100c 100%);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: center;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.85);
+    overflow: hidden;
+  }
+
+  .modal-card.shop-card-modal {
+    height: 90dvh;
+    max-height: 680px;
+  }
+
+  .modal-header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .modal-header h2 {
     margin: 0;
-    font-size: 24px;
+    font-size: 21px;
     color: var(--gold);
     text-shadow: 0 2px 0 #000;
   }
 
-  .overlay p {
+  .modal-header p {
     margin: 0;
-    max-width: 620px;
-    font-size: 13px;
-    line-height: 1.6;
+    font-size: 12.5px;
+    line-height: 1.5;
     color: var(--cream);
+  }
+
+  .modal-body-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: 2px 4px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .modal-footer {
+    flex-shrink: 0;
+    padding-top: 6px;
+    border-top: 1px dashed rgba(138, 86, 56, 0.45);
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
   }
 
   .mode-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(150px, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
     width: 100%;
     max-width: 580px;
-    margin-top: 2px;
   }
 
   .mode-card {
@@ -225,6 +284,7 @@
     border: 1px solid rgba(92, 214, 141, 0.3);
     border-radius: 5px;
     padding: 2px 5px;
+    word-break: break-all;
   }
 
   .ledger {
@@ -271,13 +331,14 @@
     gap: 6px;
     flex-wrap: wrap;
     justify-content: center;
+    flex-shrink: 0;
   }
 
   .shop-tab {
     background: #1a120d;
     border: 1px solid var(--border);
     color: var(--muted);
-    padding: 5px 12px;
+    padding: 6px 12px;
     border-radius: 999px;
     font-size: 12px;
     cursor: pointer;
@@ -291,13 +352,10 @@
 
   .shop-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
     gap: 8px;
     width: 100%;
-    max-width: 780px;
-    max-height: 235px;
-    overflow-y: auto;
-    padding: 4px;
+    padding: 2px;
   }
 
   .shop-card {
@@ -338,19 +396,24 @@
     background: linear-gradient(180deg, #2b1d16, var(--panel));
     border: 2px solid var(--border);
     border-radius: 12px;
-    padding: 9px;
+    padding: 8px;
     display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
+    flex-direction: column;
+    gap: 7px;
   }
 
-  .kitchen-btns, .upg-btns {
-    display: flex;
-    flex-wrap: wrap;
+  .kitchen-btns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
     gap: 6px;
-    align-items: center;
+    width: 100%;
+  }
+
+  .upg-btns {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
   }
 
   button {
@@ -358,12 +421,13 @@
     color: var(--cream);
     border: 2px solid var(--border);
     border-radius: 7px;
-    padding: 6px 10px;
+    padding: 7px 8px;
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
     transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
     font-family: inherit;
+    touch-action: manipulation;
   }
 
   button:hover:not(:disabled) {
@@ -379,7 +443,7 @@
     color: #211408;
     border-color: #ffe49c;
     font-size: 14px;
-    padding: 8px 22px;
+    padding: 9px 22px;
   }
 
   button.primary:hover {
@@ -404,13 +468,6 @@
     background: #2b1615;
   }
 
-  .btn-row {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-
   .toast {
     font-size: 12px;
     color: var(--gold);
@@ -418,8 +475,31 @@
     text-align: center;
   }
 
+  /* 手機版專屬響應式佈局 */
   @media (max-width: 640px) {
+    body {
+      padding: 6px;
+      gap: 6px;
+      justify-content: flex-start;
+    }
+    header {
+      padding: 7px 10px;
+      gap: 6px;
+    }
+    .title-block h1 { font-size: 15px; }
+    .title-block p { display: none; }
+    .hud { width: 100%; justify-content: space-between; }
+    .stat { padding: 3px 6px; font-size: 11px; flex: 1 1 auto; justify-content: center; }
+    .goal-bar { padding: 5px 8px; font-size: 11px; }
+    .canvas-wrap { border-width: 2px; border-radius: 10px; }
+    .kitchen-btns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .upg-btns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    button { padding: 8px 6px; font-size: 12px; }
     .mode-grid { grid-template-columns: 1fr; }
+    .modal-card { padding: 11px; max-height: 94dvh; }
+    .modal-card.shop-card-modal { height: 92dvh; max-height: none; }
+    .modal-header h2 { font-size: 18px; }
+    .shop-grid { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -428,7 +508,7 @@
   <header>
     <div class="title-block">
       <h1>🍜 深夜一碗 YATAI RAMEN</h1>
-      <p>動物屋台完美版｜高辨識度動物 × 三模式獨立存檔 × 商店圖示全實裝 × 幸運金碗</p>
+      <p>動物屋台手機優化版｜高辨識度動物 × 三模式獨立存檔 × 商店圖示全實裝 × 幸運金碗</p>
     </div>
     <div class="hud">
       <div class="stat mode-tag" id="modeTagEl">♾️ 無盡模式</div>
@@ -447,12 +527,28 @@
 
   <div class="canvas-wrap">
     <canvas id="game" width="480" height="316"></canvas>
+  </div>
 
-    <!-- 開始 / 結算 / 結束 -->
-    <div class="overlay" id="overlay">
+  <div class="controls">
+    <div class="kitchen-btns" id="dishBtns"></div>
+    <div class="upg-btns">
+      <button class="rush-btn" id="feverBtn" title="使用能量立即啟動狂熱">🔥 狂熱</button>
+      <button class="shop-btn" id="openShopBtn">🏪 商店</button>
+      <button id="muteBtn">🔊 音效</button>
+      <button id="manualSaveBtn">💾 存檔</button>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<!-- 開始 / 結算 / 結束（獨立全螢幕彈性彈窗） -->
+<div class="modal-backdrop" id="overlay">
+  <div class="modal-card">
+    <div class="modal-header">
       <h2 id="ovTitle">深夜一碗 YATAI RAMEN</h2>
       <p id="ovDesc">三種遊玩模式各有獨立存檔！點擊下方卡片即可切換模式並讀取該模式進度。</p>
-
+    </div>
+    <div class="modal-body-scroll">
       <div class="mode-grid" id="modeGrid">
         <div class="mode-card selected" data-mode="endless">
           <div class="m-title">♾️ 無盡模式</div>
@@ -470,42 +566,35 @@
           <div class="m-save" id="saveInfo-day20">尚無存檔</div>
         </div>
       </div>
-
       <div class="ledger hidden" id="ledgerBox"></div>
-
-      <div class="btn-row">
-        <button class="primary" id="startBtn">開始營業</button>
-        <button class="danger-btn" id="resetSaveBtn">重置此模式存檔</button>
-      </div>
     </div>
+    <div class="modal-footer">
+      <button class="primary" id="startBtn">開始營業</button>
+      <button class="danger-btn" id="resetSaveBtn">重置此模式存檔</button>
+    </div>
+  </div>
+</div>
 
-    <!-- 商店 -->
-    <div class="overlay hidden" id="shopOverlay">
+<!-- 商店（獨立全螢幕可捲動彈窗，手機版可完整瀏覽所有商品） -->
+<div class="modal-backdrop hidden" id="shopOverlay">
+  <div class="modal-card shop-card-modal">
+    <div class="modal-header">
       <h2>🏪 拉麵屋百貨商店</h2>
-      <p>目前資金：<strong style="color:#f6c453" id="shopMoneyEl">$0</strong>｜購買後所有商品與擺飾都會直接顯示在店內！</p>
-      <div class="shop-tabs" id="shopTabs">
-        <button class="shop-tab active" data-tab="all">全部</button>
-        <button class="shop-tab" data-tab="menu">菜單解鎖</button>
-        <button class="shop-tab" data-tab="upgrade">設備升級</button>
-        <button class="shop-tab" data-tab="decor">店鋪裝潢</button>
-      </div>
+      <p>目前資金：<strong style="color:#f6c453" id="shopMoneyEl">$0</strong>｜上下滑動可瀏覽全部商品</p>
+    </div>
+    <div class="shop-tabs" id="shopTabs">
+      <button class="shop-tab active" data-tab="all">全部</button>
+      <button class="shop-tab" data-tab="menu">菜單解鎖</button>
+      <button class="shop-tab" data-tab="upgrade">設備升級</button>
+      <button class="shop-tab" data-tab="decor">店鋪裝潢</button>
+    </div>
+    <div class="modal-body-scroll">
       <div class="shop-grid" id="shopGrid"></div>
-      <div class="btn-row">
-        <button class="primary" id="closeShopBtn">返回營業</button>
-      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="primary" id="closeShopBtn">返回營業</button>
     </div>
   </div>
-
-  <div class="controls">
-    <div class="kitchen-btns" id="dishBtns"></div>
-    <div class="upg-btns">
-      <button class="rush-btn" id="feverBtn" title="使用能量立即啟動狂熱">🔥 狂熱</button>
-      <button class="shop-btn" id="openShopBtn">🏪 商店</button>
-      <button id="muteBtn">🔊 音效</button>
-      <button id="manualSaveBtn">💾 存檔</button>
-    </div>
-  </div>
-  <div class="toast" id="toast"></div>
 </div>
 
 <script>
@@ -603,7 +692,6 @@
 
   const DOOR = { x: 240, y: 298 };
 
-  // 高辨識度動物（不顯示任何動物名稱文字）
   const ANIMAL_GUESTS = [
     { species: "shiba",  coat: "#3b5998", scarf: "#f6c453" },
     { species: "rabbit", coat: "#a83e48", scarf: "#ffffff" },
@@ -620,7 +708,6 @@
   let gameMode = "endless";
   let bestScore = 0;
 
-  // 當前模式存檔狀態
   let day = 1;
   let money = 0;
   let lives = 3;
@@ -637,11 +724,11 @@
   let hasWindChime = false;
   let hasTeaBar = false;
   let hasSakeBarrel = false;
-  let hasSakura = false;       // 新商店商品：櫻花盆景（小費 +25%）
-  let hasGoldenBowl = false;   // 新商店商品：幸運金碗（提高金碗出現率）
+  let hasSakura = false;
+  let hasGoldenBowl = false;
 
   let feverCharge = 0;
-  let luckyBowl = null; // 新玩法：店內隨機出現的幸運金碗 {x, y, life, value}
+  let luckyBowl = null;
   let luckySpawnTimer = 18;
 
   let dayStats = {
@@ -1134,8 +1221,7 @@
     const x = (e.clientX - rect.left) * (W / rect.width);
     const y = (e.clientY - rect.top) * (H / rect.height);
 
-    // 點擊幸運金碗
-    if (luckyBowl && Math.hypot(x - luckyBowl.x, y - luckyBowl.y) <= 18) {
+    if (luckyBowl && Math.hypot(x - luckyBowl.x, y - luckyBowl.y) <= 22) {
       money += luckyBowl.value;
       dayStats.luckyBonus += luckyBowl.value;
       addFloater(luckyBowl.x, luckyBowl.y - 10, `金碗 +$${luckyBowl.value}!`, "#f6c453");
@@ -1150,13 +1236,13 @@
     for (let i = 0; i < stations.length; i++) {
       const d = stations[i].dish;
       if (!d.unlocked) continue;
-      if (Math.abs(x - d.x) <= 28 && Math.abs(y - d.y) <= 24) {
+      if (Math.abs(x - d.x) <= 30 && Math.abs(y - d.y) <= 26) {
         interactStation(i);
         return;
       }
     }
     for (const g of guests) {
-      if (g.status === "waiting" && Math.abs(x - g.seat.x) <= 28 && Math.abs(y - (g.seat.y - 10)) <= 28) {
+      if (g.status === "waiting" && Math.abs(x - g.seat.x) <= 32 && Math.abs(y - (g.seat.y - 10)) <= 32) {
         const idx = stations.findIndex(st => st.dish.id === g.dish.id);
         if (idx >= 0) interactStation(idx);
         return;
@@ -1182,7 +1268,6 @@
       if (comboTimer <= 0) combo = 0;
     }
 
-    // 幸運金碗隨機生成
     if (!luckyBowl) {
       luckySpawnTimer -= dt;
       if (luckySpawnTimer <= 0) {
@@ -1391,15 +1476,12 @@
     ctx.restore();
   }
 
-  // 高辨識度動物繪製（特徵鮮明、無任何文字標籤）
   function drawAnimalChar(x, y, style, role = "guest", bob = 0) {
     const px = Math.round(x);
     const py = Math.round(y + bob);
-    // 地面陰影
     ctx.fillStyle = "rgba(0,0,0,0.34)";
     ctx.fillRect(px - 7, py + 6, 14, 4);
 
-    // 衣服 / 圍裙
     ctx.fillStyle = style.coat;
     ctx.fillRect(px - 6, py - 2, 12, 8);
     if (role === "chef" || role === "waiter") {
@@ -1412,27 +1494,23 @@
 
     const sp = style.species;
     if (sp === "bear") {
-      // 棕色圓耳熊 + 白色主廚高帽
       ctx.fillStyle = "#6e472c"; ctx.fillRect(px - 7, py - 14, 4, 4); ctx.fillRect(px + 3, py - 14, 4, 4);
       ctx.fillStyle = "#8c5c3a"; ctx.fillRect(px - 6, py - 11, 12, 9);
-      ctx.fillStyle = "#e6cbb0"; ctx.fillRect(px - 3, py - 6, 6, 4); // 淺色口鼻
-      ctx.fillStyle = "#ffffff"; ctx.fillRect(px - 5, py - 16, 10, 5); ctx.fillRect(px - 6, py - 12, 12, 2); // 白色廚師帽
+      ctx.fillStyle = "#e6cbb0"; ctx.fillRect(px - 3, py - 6, 6, 4);
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(px - 5, py - 16, 10, 5); ctx.fillRect(px - 6, py - 12, 12, 2);
     } else if (sp === "cat") {
-      // 橘白貓 + 尖耳 + 鬍鬚 + 紅項圈金鈴鐺
       ctx.fillStyle = "#f0a94d"; ctx.fillRect(px - 6, py - 15, 3, 4); ctx.fillRect(px + 3, py - 15, 3, 4);
       ctx.fillStyle = "#f7a6b2"; ctx.fillRect(px - 5, py - 14, 1, 2); ctx.fillRect(px + 4, py - 14, 1, 2);
       ctx.fillStyle = "#f5d7a8"; ctx.fillRect(px - 6, py - 11, 12, 9);
       ctx.fillStyle = "#f0a94d"; ctx.fillRect(px - 6, py - 11, 12, 3);
-      ctx.fillStyle = "#1b1410"; ctx.fillRect(px - 8, py - 6, 2, 1); ctx.fillRect(px + 6, py - 6, 2, 1); // 鬍鬚
+      ctx.fillStyle = "#1b1410"; ctx.fillRect(px - 8, py - 6, 2, 1); ctx.fillRect(px + 6, py - 6, 2, 1);
       ctx.fillStyle = "#c83e37"; ctx.fillRect(px - 5, py - 2, 10, 2);
       ctx.fillStyle = "#f6c453"; ctx.fillRect(px - 1, py - 2, 2, 2);
     } else if (sp === "rabbit") {
-      // 白兔（長長粉內耳）
       ctx.fillStyle = "#ffffff"; ctx.fillRect(px - 5, py - 20, 3, 9); ctx.fillRect(px + 2, py - 20, 3, 9);
       ctx.fillStyle = "#f2a6b3"; ctx.fillRect(px - 4, py - 19, 1, 7); ctx.fillRect(px + 3, py - 19, 1, 7);
       ctx.fillStyle = "#ffffff"; ctx.fillRect(px - 6, py - 11, 12, 9);
     } else if (sp === "frog") {
-      // 青蛙（兩顆明顯大凸眼 + 寬微笑）
       ctx.fillStyle = "#5cb352"; ctx.fillRect(px - 6, py - 15, 4, 4); ctx.fillRect(px + 2, py - 15, 4, 4);
       ctx.fillStyle = "#ffffff"; ctx.fillRect(px - 5, py - 14, 2, 2); ctx.fillRect(px + 3, py - 14, 2, 2);
       ctx.fillStyle = "#1b1410"; ctx.fillRect(px - 4, py - 13, 1, 1); ctx.fillRect(px + 4, py - 13, 1, 1);
@@ -1440,25 +1518,21 @@
       ctx.fillStyle = "#d2f0c2"; ctx.fillRect(px - 4, py - 5, 8, 3);
       ctx.fillStyle = "#2b4f26"; ctx.fillRect(px - 3, py - 4, 6, 1);
     } else if (sp === "panda") {
-      // 熊貓（明顯黑圓耳 + 大黑眼圈）
       ctx.fillStyle = "#1f1b19"; ctx.fillRect(px - 7, py - 14, 4, 4); ctx.fillRect(px + 3, py - 14, 4, 4);
       ctx.fillStyle = "#f7f4ee"; ctx.fillRect(px - 6, py - 11, 12, 9);
       ctx.fillStyle = "#1f1b19"; ctx.fillRect(px - 5, py - 9, 4, 4); ctx.fillRect(px + 1, py - 9, 4, 4);
       ctx.fillStyle = "#ffffff"; ctx.fillRect(px - 3, py - 8, 1, 1); ctx.fillRect(px + 2, py - 8, 1, 1);
     } else if (sp === "fox") {
-      // 狐狸（橘色尖長耳 + 白色蓬鬆臉頰）
       ctx.fillStyle = "#e06d36"; ctx.fillRect(px - 6, py - 16, 3, 5); ctx.fillRect(px + 3, py - 16, 3, 5);
       ctx.fillStyle = "#1b1410"; ctx.fillRect(px - 6, py - 16, 3, 2); ctx.fillRect(px + 3, py - 16, 3, 2);
       ctx.fillStyle = "#e06d36"; ctx.fillRect(px - 6, py - 11, 12, 9);
       ctx.fillStyle = "#fff4e0"; ctx.fillRect(px - 6, py - 6, 12, 4);
     } else if (sp === "shiba") {
-      // 柴犬（橘黃三角耳 + 明顯白眉豆與白口鼻）
       ctx.fillStyle = "#d9943d"; ctx.fillRect(px - 6, py - 14, 3, 3); ctx.fillRect(px + 3, py - 14, 3, 3);
       ctx.fillStyle = "#e09f4a"; ctx.fillRect(px - 6, py - 11, 12, 9);
-      ctx.fillStyle = "#fff4dc"; ctx.fillRect(px - 3, py - 9, 2, 1); ctx.fillRect(px + 1, py - 9, 2, 1); // 柴犬白眉
+      ctx.fillStyle = "#fff4dc"; ctx.fillRect(px - 3, py - 9, 2, 1); ctx.fillRect(px + 1, py - 9, 2, 1);
       ctx.fillStyle = "#fff4dc"; ctx.fillRect(px - 4, py - 6, 8, 4);
     } else if (sp === "lion") {
-      // VIP 獅子王（厚實棕橘鬃毛 + 金皇冠）
       ctx.fillStyle = "#a85a1c"; ctx.fillRect(px - 8, py - 14, 16, 13);
       ctx.fillStyle = "#f2b84b"; ctx.fillRect(px - 5, py - 11, 10, 9);
       ctx.fillStyle = "#f6c453";
@@ -1466,7 +1540,6 @@
       ctx.fillRect(px - 4, py - 19, 2, 2); ctx.fillRect(px - 1, py - 19, 2, 2); ctx.fillRect(px + 2, py - 19, 2, 2);
     }
 
-    // 共通眼睛與鼻子（青蛙與熊貓已各自繪製）
     if (sp !== "frog" && sp !== "panda") {
       ctx.fillStyle = "#1b1410";
       ctx.fillRect(px - 3, py - 8, 1, 2);
@@ -1592,7 +1665,6 @@
     ctx.fillStyle = "#2b1911"; ctx.fillRect(208, 292, 64, 24);
     ctx.fillStyle = "#c83e37"; ctx.fillRect(212, 286, 18, 10); ctx.fillRect(232, 286, 18, 10); ctx.fillRect(252, 286, 18, 10);
 
-    // 幸運金碗
     if (luckyBowl) {
       const pulse = Math.sin(globalTime * 10) * 1.5;
       ctx.fillStyle = "rgba(246, 196, 83, 0.22)";
